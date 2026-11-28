@@ -2,7 +2,7 @@
  * Translations of the installer. English is at the root, the other languages have their own path, e.g. /de/
  * (see webpack.config.js).
  * The language is, in order of priority:
- * 1. the path, e.g. /de/
+ * 1. the path, e.g. /de/ or /zh-tw/
  * 2. the "lang" query parameter (the translated pages of tactilityproject.org link with it, e.g. ?lang=de)
  * 3. the language picked in the language menu (remembered in localStorage)
  * 4. the first of the browser's preferred languages that is available
@@ -323,15 +323,82 @@ const STRINGS = {
         failed: '安装失败',
         failedText: '安装失败：{message} 请重新连接设备后重试。',
     },
+    'zh-tw': {
+        brandSub: '網頁安裝程式',
+        language: '語言',
+        otherInstallMethods: '其他安裝方式',
+        support: '支援',
+        introTitle: '在你的裝置上安裝 Tactility',
+        introText: '透過 USB 連接你的 ESP32 裝置，從清單中選擇它，直接在瀏覽器中燒錄。',
+        unsupportedBrowser: '你的瀏覽器不支援 Web Serial。請使用桌面版 Chrome、Edge 或 Opera，或查看<a href="{url}">其他安裝方式</a>。',
+        insecure: '只有透過 HTTPS 或在 localhost 上開啟此頁面時才能安裝。',
+        chooseDevice: '選擇你的裝置',
+        searchPlaceholder: '依品牌或名稱搜尋…',
+        searchLabel: '依品牌或名稱搜尋裝置',
+        loadingDevices: '正在載入裝置…',
+        pickVersion: '選擇版本並安裝',
+        selectDevice: '請選擇一個裝置以繼續。',
+        version: '版本',
+        versionStable: '正式版',
+        versionUnstable: '測試版',
+        installNow: '立即安裝',
+        betaOnly: '僅測試版',
+        mainOnly: '僅正式版',
+        incubating: '開發中',
+        noMatch: '沒有符合「{query}」的裝置。',
+        deviceCount: '支援 {count} 款裝置',
+        deviceCountFiltered: '{count} / {total} 款裝置',
+        unavailable: '無法使用',
+        noBuild: '此裝置沒有{version}組建',
+        builtOn: '組建於 {date}，提交 {commit}',
+        incubatingNotice: '此裝置仍在開發中，功能尚未完全實作！',
+        staleMainNotice: '正式版目前缺少許多最新功能和修正。建議改為安裝測試版。',
+        staleMainConfirm: '仍然安裝舊的正式版',
+        loadFailed: '無法取得裝置資訊。',
+        tryAgain: '重試',
+        installLabel: '適用於 {device} 的 Tactility {version}',
+        openPortFailed: '無法開啟序列埠：{message}',
+        installTitle: '安裝 Tactility',
+        installSummary: '將在你選擇的裝置上安裝{label}。',
+        eraseFirst: '先清除裝置',
+        eraseHint: '首次安裝時建議使用。會刪除裝置上的所有資料。',
+        cancel: '取消',
+        install: '安裝',
+        installing: '正在安裝',
+        keepConnected: '請保持裝置連接，不要關閉此頁面。',
+        close: '關閉',
+        log: '記錄',
+        preparing: '正在準備…',
+        connecting: '正在連接裝置…',
+        connectFailed: '無法連接裝置。請確認沒有其他程式正在使用它，然後按住 BOOT 鍵重試。',
+        wrongChip: '連接的裝置使用 {chip} 晶片，此韌體不支援。請檢查是否選擇了正確的裝置。',
+        downloading: '正在下載韌體…',
+        downloadFailed: '無法下載 {url}。請檢查網路連線。',
+        downloadFailedStatus: '無法下載 {url}（HTTP {status}）。',
+        erasing: '正在清除裝置，可能需要一分鐘…',
+        installProgress: '正在安裝… {percent}%',
+        restarting: '正在重新啟動裝置…',
+        complete: '安裝完成',
+        completeText: '{label}已安裝，裝置正在重新啟動。',
+        failed: '安裝失敗',
+        failedText: '安裝失敗：{message} 請重新連接裝置後重試。',
+    },
 };
 
 function isAvailable(code) {
     return LANGUAGES.some((language) => language.code === code);
 }
 
-/** "de-AT" -> "de", or null when the site has no such language */
+// Chinese written in Traditional characters: Taiwan, Hong Kong, Macau, or explicitly marked as Hant
+const TRADITIONAL_CHINESE = /^zh-(hant|tw|hk|mo)(-|$)/;
+
+/** "de-AT" -> "de", "zh-Hant-HK" -> "zh-tw", "zh-CN" -> "zh", or null when the site has no such language */
 function toAvailable(tag) {
-    const code = String(tag || '').toLowerCase().split('-')[0];
+    const lower = String(tag || '').toLowerCase();
+    if (TRADITIONAL_CHINESE.test(lower)) {
+        return 'zh-tw';
+    }
+    const code = lower.split('-')[0];
     return isAvailable(code) ? code : null;
 }
 

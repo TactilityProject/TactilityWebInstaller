@@ -3,5 +3,6 @@
     {"code": "de", "name": "Deutsch", "htmlLang": "de", "title": "Tactility Web-Installer", "description": "Web-Installationstool für das Betriebssystem Tactility"},
     {"code": "es", "name": "Español", "htmlLang": "es", "title": "Instalador web de Tactility", "description": "Herramienta de instalación web para el sistema operativo Tactility"},
     {"code": "ja", "name": "日本語", "htmlLang": "ja", "title": "Tactility Webインストーラー", "description": "Tactilityオペレーティングシステムのためのウェブインストールツール"},
-    {"code": "zh", "name": "简体中文", "htmlLang": "zh-CN", "title": "Tactility 网页安装器", "description": "Tactility 操作系统的网页安装工具"}
+    {"code": "zh", "name": "简体中文", "htmlLang": "zh-CN", "title": "Tactility 网页安装器", "description": "Tactility 操作系统的网页安装工具"},
+    {"code": "zh-tw", "name": "繁體中文", "htmlLang": "zh-TW", "title": "Tactility 網頁安裝程式", "description": "Tactility 作業系統的網頁安裝工具"}
 ]
