@@ -32,9 +32,11 @@ Hidden devices don't show up for any version, and links like `#lilygo-tdeck` won
 
 # Translations
 
-The installer is available in English, German, Spanish, French, Japanese, Korean, Simplified Chinese and Traditional Chinese. All texts are in [src/i18n.js](src/i18n.js), the language names and page metadata in [src/languages.json](src/languages.json).
+The installer is available in English, German, Spanish, French, Japanese, Korean, Polish, Portuguese, Simplified Chinese and Traditional Chinese. All texts are in [src/i18n.js](src/i18n.js), the language names and page metadata in [src/languages.json](src/languages.json).
 
-tactilityproject.org has no French or Korean pages yet, so those languages link to its English pages (`"website": false` in `languages.json`).
+The language menu shows the languages in the order of `languages.json`: first the languages written in Latin script, sorted alphabetically by their own name (Deutsch, English, Español, …), then the others, sorted by country code (`CN` 简体中文, `JP` 日本語, `KR` 한국어, `TW` 繁體中文). Keep this order when adding a language.
+
+tactilityproject.org has no French, Korean, Polish or Portuguese pages yet, so those languages link to its English pages (`"website": false` in `languages.json`).
 
 English is at the root, the other languages have their own path, e.g. `https://install.tactilityproject.org/de/#lilygo-tdeck`. The language is picked in this order:
 1. The path, e.g. `/de/`. The root is English only when nothing below asks for another language.
