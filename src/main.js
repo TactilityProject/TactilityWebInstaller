@@ -1,7 +1,7 @@
 import './app.css';
 import { getUnsupportedReason, initInstallDialog, startInstall } from './install';
 import hiddenDeviceIds from './hidden-devices.json';
-import { getLocale, initLanguageMenu, t, translatePage } from './i18n';
+import { getFormattingLocale, initLanguageMenu, t, translatePage } from './i18n';
 
 import toolbarLogo from '../assets/images/toolbar-logo.svg';
 import '../assets/images/favicon.svg';
@@ -298,7 +298,7 @@ function renderDetails() {
         link.href = `https://github.com/ByteWelder/Tactility/commit/${index.gitCommit}`;
         link.textContent = index.gitCommit.substring(0, 7);
         // Split the sentence around {commit}, so the link can sit anywhere in the translation
-        const [before, after = ''] = t('builtOn', { date: new Date(index.created).toLocaleString(getLocale()) }).split('{commit}');
+        const [before, after = ''] = t('builtOn', { date: new Date(index.created).toLocaleString(getFormattingLocale()) }).split('{commit}');
         details.append(before, link, after);
     }
 

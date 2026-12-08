@@ -726,6 +726,15 @@ export function getLocale() {
     return LANGUAGES.find((language) => language.code === current).htmlLang;
 }
 
+/**
+ * Locale for formatting dates and times: the visitor's own regional format, e.g. "en-GB" or "nl-BE" on the English page.
+ * The first of the browser's preferred languages that matches the page's language, else the first one.
+ */
+export function getFormattingLocale() {
+    const tags = (navigator.languages || [navigator.language]).filter(Boolean);
+    return tags.find((tag) => toAvailable(tag) === current) || tags[0] || getLocale();
+}
+
 export function t(key, values = {}) {
     const text = STRINGS[current][key] ?? STRINGS.en[key] ?? key;
     return text.replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
