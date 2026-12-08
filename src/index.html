@@ -87,15 +87,22 @@
                     <label class="segment">
                         <input type="radio" name="version" value="stable">
                         <span class="segment-body">
-                            <span class="segment-title" data-i18n="versionStable">Main</span>
+                            <span class="segment-title" data-i18n="versionStable">Stable</span>
                             <span class="segment-sub" data-version-label="stable"></span>
                         </span>
                     </label>
                     <label class="segment">
-                        <input type="radio" name="version" value="unstable">
+                        <input type="radio" name="version" value="beta">
                         <span class="segment-body">
-                            <span class="segment-title" data-i18n="versionUnstable">Beta</span>
-                            <span class="segment-sub" data-version-label="unstable"></span>
+                            <span class="segment-title" data-i18n="versionBeta">Beta</span>
+                            <span class="segment-sub" data-version-label="beta"></span>
+                        </span>
+                    </label>
+                    <label class="segment" id="DevelopSegment" hidden>
+                        <input type="radio" name="version" value="develop">
+                        <span class="segment-body">
+                            <span class="segment-title" data-i18n="versionDevelop">Develop</span>
+                            <span class="segment-sub" data-version-label="develop"></span>
                         </span>
                     </label>
                 </div>
@@ -105,6 +112,11 @@
                 <div id="DeviceInfo"></div>
 
                 <button type="button" id="InstallButton" class="button-primary" data-i18n="installNow">Install now</button>
+
+                <label class="develop-toggle">
+                    <input type="checkbox" id="DevelopToggle">
+                    <span data-i18n="showDevelop">Show Develop builds</span>
+                </label>
             </div>
         </section>
     </div>

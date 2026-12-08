@@ -6,12 +6,27 @@ import { getLocale, initLanguageMenu, t, translatePage } from './i18n';
 import toolbarLogo from '../assets/images/toolbar-logo.svg';
 import '../assets/images/favicon.svg';
 
-const VERSIONS = ['stable', 'unstable'];
+const VERSIONS = ['stable', 'beta', 'develop'];
+
+/** The versions that are offered without the Develop switch */
+const PUBLIC_VERSIONS = ['stable', 'beta'];
+
+/**
+ * The CDN folder of each version. During the move to the release channels of ADR 0023, the develop folder also gets
+ * the snapshots of pull requests, and the snapshot folder only the builds of main: until main stops publishing to
+ * the snapshot folder, Develop reads it.
+ */
+const CDN_FOLDERS = { stable: 'stable', beta: 'beta', develop: 'snapshot' };
+
+/** The order in which a version is chosen when the user didn't pick one. Beta comes first until 0.8.0 is on Stable. */
+const DEFAULT_ORDER = ['beta', 'stable', 'develop'];
+
+const VERSION_NAME_KEYS = { stable: 'versionStable', beta: 'versionBeta', develop: 'versionDevelop' };
 
 /** Device identifiers that are never shown, even when the CDN index lists them */
 const HIDDEN_DEVICE_IDS = new Set(hiddenDeviceIds);
 
-/** A Main build older than this gets a warning that recommends the Beta build */
+/** A Stable build older than this gets a warning that recommends the Beta build */
 const STALE_MAIN_AGE_MS = 28 * 24 * 60 * 60 * 1000;
 
 const $ = (id) => document.getElementById(id);
@@ -19,20 +34,22 @@ const $ = (id) => document.getElementById(id);
 const state = {
     /** version name -> index.json content, or null when it failed to load */
     indexes: {},
-    /** merged devices: { id, vendor, name, label, haystack, words, builds: { stable?, unstable? } } */
+    /** merged devices: { id, vendor, name, label, haystack, words, builds: { stable?, beta?, develop? } } */
     devices: [],
     selectedId: null,
-    preferredVersion: 'unstable',
+    /** The version that the user picked, or null for the first available one of DEFAULT_ORDER */
+    preferredVersion: null,
+    /** Whether the Develop builds are offered */
+    showDevelop: false,
     loading: false,
     query: '',
-    /** Whether the user confirmed installing an outdated Main build */
-    staleMainConfirmed: false,
+    /** Whether the user confirmed installing an outdated Stable build */
+    staleStableConfirmed: false,
 };
 
 function getCdnUrl(version, path) {
-    const directory = version === 'unstable' ? 'snapshot' : version;
     // CDN_BASE_URL is injected by webpack: empty (dev server proxy) when serving
-    return `${CDN_BASE_URL}/firmware/${directory}/${path}`;
+    return `${CDN_BASE_URL}/firmware/${CDN_FOLDERS[version]}/${path}`;
 }
 
 /** Lowercase and strip punctuation, so "tdeck" matches "T-Deck". */
@@ -108,57 +125,68 @@ function matchesToken(device, token) {
     return squashed !== '' && (device.haystack.includes(squashed) || matchesWordStarts(squashed, device.words));
 }
 
+function getOfferedVersions() {
+    return state.showDevelop ? VERSIONS : PUBLIC_VERSIONS;
+}
+
+/** The devices with a build of an offered version */
+function getOfferedDevices() {
+    return state.devices.filter((device) => getOfferedVersions().some((version) => device.builds[version]));
+}
+
 function getFilteredDevices() {
+    const devices = getOfferedDevices();
     const tokens = state.query.toLowerCase().split(/\s+/).filter(Boolean);
     if (tokens.length === 0) {
-        return state.devices;
+        return devices;
     }
-    return state.devices.filter((device) => tokens.every((token) => matchesToken(device, token)));
+    return devices.filter((device) => tokens.every((token) => matchesToken(device, token)));
 }
 
 function getSelectedDevice() {
-    return state.devices.find((device) => device.id === state.selectedId) || null;
+    return getOfferedDevices().find((device) => device.id === state.selectedId) || null;
 }
 
-/** The version to show for a device: the preferred one, or whichever is available. */
+/** The version to show for a device: the one the user picked, else the first available one of DEFAULT_ORDER. */
 function getActiveVersion(device) {
-    if (device.builds[state.preferredVersion]) {
+    const offered = getOfferedVersions();
+    if (offered.includes(state.preferredVersion) && device.builds[state.preferredVersion]) {
         return state.preferredVersion;
     }
-    return VERSIONS.find((version) => device.builds[version]);
+    return DEFAULT_ORDER.find((version) => offered.includes(version) && device.builds[version]);
 }
 
-/** Whether the device's Main build is outdated while a Beta build is available. */
-function isStaleMain(device, version) {
+/** Whether the device's Stable build is outdated while a Beta build is available. */
+function isStaleStable(device, version) {
     const created = state.indexes.stable && Date.parse(state.indexes.stable.created);
     return version === 'stable'
-        && Boolean(device.builds.unstable)
+        && Boolean(device.builds.beta)
         && Number.isFinite(created)
         && Date.now() - created > STALE_MAIN_AGE_MS;
 }
 
 function updateInstallButton() {
     const device = getSelectedDevice();
-    const blockedByStaleMain = device !== null && isStaleMain(device, getActiveVersion(device)) && !state.staleMainConfirmed;
-    $('InstallButton').disabled = getUnsupportedReason() !== null || blockedByStaleMain;
+    const blockedByStaleStable = device !== null && isStaleStable(device, getActiveVersion(device)) && !state.staleStableConfirmed;
+    $('InstallButton').disabled = getUnsupportedReason() !== null || blockedByStaleStable;
 }
 
-function createStaleMainNotice() {
+function createStaleStableNotice() {
     const notice = createNotice('', 'warning');
     notice.classList.add('notice-stale');
     const text = document.createElement('p');
-    text.textContent = t('staleMainNotice');
+    text.textContent = t('staleStableNotice');
     const label = document.createElement('label');
     label.className = 'notice-check';
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
-    checkbox.checked = state.staleMainConfirmed;
+    checkbox.checked = state.staleStableConfirmed;
     checkbox.addEventListener('change', () => {
-        state.staleMainConfirmed = checkbox.checked;
+        state.staleStableConfirmed = checkbox.checked;
         updateInstallButton();
     });
     const caption = document.createElement('span');
-    caption.textContent = t('staleMainConfirm');
+    caption.textContent = t('staleStableConfirm');
     label.append(checkbox, caption);
     notice.append(text, label);
     return notice;
@@ -199,9 +227,9 @@ function renderDeviceList() {
         button.append(text);
 
         if (!device.builds.stable) {
-            button.append(createBadge(t('betaOnly'), 'accent'));
-        } else if (!device.builds.unstable) {
-            button.append(createBadge(t('mainOnly'), 'muted'));
+            button.append(createBadge(t('noStable'), 'accent'));
+        } else if (!device.builds.beta) {
+            button.append(createBadge(t('stableOnly'), 'muted'));
         }
         if (device.builds[getActiveVersion(device)].incubating) {
             button.append(createBadge(t('incubating'), 'warning'));
@@ -215,12 +243,13 @@ function renderDeviceList() {
     if (state.devices.length === 0) {
         return; // Loading or error state owns the status text
     }
+    const total = getOfferedDevices().length;
     if (devices.length === 0) {
         status.textContent = t('noMatch', { query: state.query.trim() });
-    } else if (devices.length === state.devices.length) {
+    } else if (devices.length === total) {
         status.textContent = t('deviceCount', { count: devices.length });
     } else {
-        status.textContent = t('deviceCountFiltered', { count: devices.length, total: state.devices.length });
+        status.textContent = t('deviceCountFiltered', { count: devices.length, total });
     }
 }
 
@@ -259,8 +288,7 @@ function renderDetails() {
         const available = Boolean(device.builds[input.value]);
         input.disabled = !available;
         input.checked = input.value === version;
-        const versionName = t(input.value === 'stable' ? 'versionStable' : 'versionUnstable');
-        input.closest('.segment').title = available ? '' : t('noBuild', { version: versionName });
+        input.closest('.segment').title = available ? '' : t('noBuild', { version: t(VERSION_NAME_KEYS[input.value]) });
     }
 
     const details = $('VersionDetails');
@@ -276,8 +304,11 @@ function renderDetails() {
 
     const info = $('DeviceInfo');
     info.replaceChildren();
-    if (isStaleMain(device, version)) {
-        info.append(createStaleMainNotice());
+    if (isStaleStable(device, version)) {
+        info.append(createStaleStableNotice());
+    }
+    if (version === 'develop') {
+        info.append(createNotice(t('developNotice'), 'info'));
     }
     if (build.incubating) {
         info.append(createNotice(t('incubatingNotice'), 'warning'));
@@ -292,7 +323,7 @@ function renderDetails() {
 
 function selectDevice(id) {
     if (id !== state.selectedId) {
-        state.staleMainConfirmed = false;
+        state.staleStableConfirmed = false;
     }
     state.selectedId = id;
     for (const button of document.querySelectorAll('.device')) {
@@ -316,7 +347,7 @@ function getHashDeviceId() {
 /** Select the device from the URL, e.g. https://install.tactilityproject.org/#lilygo-tdeck */
 function selectDeviceFromHash() {
     const id = getHashDeviceId();
-    if (id === state.selectedId || !state.devices.some((device) => device.id === id)) {
+    if (id === state.selectedId || !getOfferedDevices().some((device) => device.id === id)) {
         return;
     }
     if (!getFilteredDevices().some((device) => device.id === id)) {
@@ -420,9 +451,23 @@ $('DeviceList').addEventListener('click', (event) => {
 
 $('VersionOptions').addEventListener('change', (event) => {
     state.preferredVersion = event.target.value;
-    state.staleMainConfirmed = false;
+    state.staleStableConfirmed = false;
     renderDeviceList();
     renderDetails();
+});
+
+$('DevelopToggle').addEventListener('change', (event) => {
+    state.showDevelop = event.target.checked;
+    $('DevelopSegment').hidden = !state.showDevelop;
+    if (!state.showDevelop && state.preferredVersion === 'develop') {
+        state.preferredVersion = null;
+    }
+    if (getSelectedDevice() === null) {
+        state.selectedId = null;
+    }
+    renderDeviceList();
+    renderDetails();
+    selectDeviceFromHash();
 });
 
 window.addEventListener('hashchange', selectDeviceFromHash);

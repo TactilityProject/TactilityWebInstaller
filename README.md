@@ -20,6 +20,20 @@ Building static files into `dist/`:
 npm run build
 ```
 
+# Versions
+
+The installer offers the release channels of Tactility (see ADR 0023 in the Tactility repository):
+
+| Version | CDN folder | |
+|---|---|---|
+| Stable | `firmware/stable/` | The default when the device has no Beta build |
+| Beta | `firmware/beta/` | The default |
+| Develop | `firmware/snapshot/` | Only after enabling the small "Show Develop builds" switch below the install button |
+
+Beta is the default until 0.8.0 is released on Stable: change `DEFAULT_ORDER` in [src/main.js](src/main.js) then. A Stable build that is older than 28 days gets a warning that recommends Beta.
+
+Develop reads the `snapshot` folder, because it only has the builds of `main` while devices with older firmware move to the new channels: the `develop` folder also gets the snapshots of pull requests then. Change `CDN_FOLDERS` in [src/main.js](src/main.js) to `develop` when Tactility stops publishing `main` to the `snapshot` folder.
+
 # Hiding devices
 
 To keep devices off the website, add their identifiers to [src/hidden-devices.json](src/hidden-devices.json):
