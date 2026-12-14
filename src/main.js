@@ -11,12 +11,8 @@ const VERSIONS = ['stable', 'beta', 'develop'];
 /** The versions that are offered without the Develop switch */
 const PUBLIC_VERSIONS = ['stable', 'beta'];
 
-/**
- * The CDN folder of each version. During the move to the release channels of ADR 0023, the develop folder also gets
- * the snapshots of pull requests, and the snapshot folder only the builds of main: until main stops publishing to
- * the snapshot folder, Develop reads it.
- */
-const CDN_FOLDERS = { stable: 'stable', beta: 'beta', develop: 'snapshot' };
+/** The CDN folder of each version */
+const CDN_FOLDERS = { stable: 'stable', beta: 'beta', develop: 'develop' };
 
 /** The order in which a version is chosen when the user didn't pick one. Beta comes first until 0.8.0 is on Stable. */
 const DEFAULT_ORDER = ['beta', 'stable', 'develop'];
@@ -336,6 +332,18 @@ function selectDevice(id) {
     }
 }
 
+function setShowDevelop(show) {
+    state.showDevelop = show;
+    $('DevelopToggle').checked = show;
+    $('DevelopSegment').hidden = !show;
+    if (!show && state.preferredVersion === 'develop') {
+        state.preferredVersion = null;
+    }
+    if (getSelectedDevice() === null) {
+        state.selectedId = null;
+    }
+}
+
 function getHashDeviceId() {
     try {
         return decodeURIComponent(location.hash.slice(1));
@@ -347,7 +355,16 @@ function getHashDeviceId() {
 /** Select the device from the URL, e.g. https://install.tactilityproject.org/#lilygo-tdeck */
 function selectDeviceFromHash() {
     const id = getHashDeviceId();
-    if (id === state.selectedId || !getOfferedDevices().some((device) => device.id === id)) {
+    if (id === state.selectedId) {
+        return;
+    }
+    const linked = state.devices.find((device) => device.id === id);
+    if (!state.showDevelop && linked?.builds.develop && !PUBLIC_VERSIONS.some((version) => linked.builds[version])) {
+        // The linked device only has a Develop build: offer Develop rather than ignoring the link
+        setShowDevelop(true);
+        renderDeviceList();
+    }
+    if (!getOfferedDevices().some((device) => device.id === id)) {
         return;
     }
     if (!getFilteredDevices().some((device) => device.id === id)) {
@@ -457,14 +474,7 @@ $('VersionOptions').addEventListener('change', (event) => {
 });
 
 $('DevelopToggle').addEventListener('change', (event) => {
-    state.showDevelop = event.target.checked;
-    $('DevelopSegment').hidden = !state.showDevelop;
-    if (!state.showDevelop && state.preferredVersion === 'develop') {
-        state.preferredVersion = null;
-    }
-    if (getSelectedDevice() === null) {
-        state.selectedId = null;
-    }
+    setShowDevelop(event.target.checked);
     renderDeviceList();
     renderDetails();
     selectDeviceFromHash();
