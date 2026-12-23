@@ -48,7 +48,7 @@ The installer is available in English, German, Spanish, French, Japanese, Korean
 
 The language menu shows the languages in the order of `languages.json`: first the languages written in Latin script, sorted alphabetically by their own name (Deutsch, English, Español, …), then the others, sorted by country code (`CN` 简体中文, `JP` 日本語, `KR` 한국어, `TW` 繁體中文). Keep this order when adding a language.
 
-tactilityproject.org has no French, Korean, Polish or Portuguese pages yet, so those languages link to its English pages (`"website": false` in `languages.json`).
+Links to tactilityproject.org go to its pages in the same language. For a language that the website doesn't have, set `"website": false` in `languages.json` to link to its English pages.
 
 English is at the root, the other languages have their own path, e.g. `https://install.tactilityproject.org/de/#lilygo-tdeck`. The language is picked in this order:
 1. The path, e.g. `/de/`. The root is English only when nothing below asks for another language.
