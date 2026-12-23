@@ -5,6 +5,7 @@
     {"code": "fr", "name": "Français", "htmlLang": "fr", "title": "Installateur web de Tactility", "description": "Outil d’installation web pour le système d’exploitation Tactility", "website": false},
     {"code": "pl", "name": "Polski", "htmlLang": "pl", "title": "Instalator webowy Tactility", "description": "Narzędzie do instalacji przez przeglądarkę dla systemu operacyjnego Tactility", "website": false},
     {"code": "pt", "name": "Português", "htmlLang": "pt", "title": "Instalador web do Tactility", "description": "Ferramenta de instalação web para o sistema operacional Tactility", "website": false},
+    {"code": "tr", "name": "Türkçe", "htmlLang": "tr", "title": "Tactility Web Yükleyici", "description": "Tactility işletim sistemi için web yükleme aracı"},
     {"code": "zh", "name": "简体中文", "htmlLang": "zh-CN", "title": "Tactility 网页安装器", "description": "Tactility 操作系统的网页安装工具"},
     {"code": "ja", "name": "日本語", "htmlLang": "ja", "title": "Tactility Webインストーラー", "description": "Tactilityオペレーティングシステムのためのウェブインストールツール"},
     {"code": "ko", "name": "한국어", "htmlLang": "ko", "title": "Tactility 웹 설치 프로그램", "description": "Tactility 운영체제를 위한 웹 설치 도구", "website": false},

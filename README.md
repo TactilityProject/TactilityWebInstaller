@@ -44,7 +44,7 @@ Hidden devices don't show up for any version, and links like `#lilygo-tdeck` won
 
 # Translations
 
-The installer is available in English, German, Spanish, French, Japanese, Korean, Polish, Portuguese, Simplified Chinese and Traditional Chinese. All texts are in [src/i18n.js](src/i18n.js), the language names and page metadata in [src/languages.json](src/languages.json).
+The installer is available in English, German, Spanish, French, Japanese, Korean, Polish, Portuguese, Turkish, Simplified Chinese and Traditional Chinese. All texts are in [src/i18n.js](src/i18n.js), the language names and page metadata in [src/languages.json](src/languages.json).
 
 The language menu shows the languages in the order of `languages.json`: first the languages written in Latin script, sorted alphabetically by their own name (Deutsch, English, Español, …), then the others, sorted by country code (`CN` 简体中文, `JP` 日本語, `KR` 한국어, `TW` 繁體中文). Keep this order when adding a language.
 
